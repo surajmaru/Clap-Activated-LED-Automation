@@ -1,0 +1,29 @@
+int soundSensor = 2;   // DO pin from sound sensor
+int relayPin = 7;      // Relay control pin
+int clapState = 0;     // 0 = OFF, 1 = ON
+int lastState = HIGH;  // Previous sensor state
+unsigned long lastDebounce = 0;
+
+void setup() {
+  pinMode(soundSensor, INPUT);
+  pinMode(relayPin, OUTPUT);
+  digitalWrite(relayPin, LOW);  // Light OFF at start
+  Serial.begin(9600);
+}
+
+void loop() {
+  int sensorValue = digitalRead(soundSensor);
+
+  // Sensor gives a LOW pulse when clap is detected
+  if (sensorValue == LOW && lastState == HIGH) {
+    unsigned long now = millis();
+    if (now - lastDebounce > 200) { // debounce time
+      clapState = !clapState;  // Toggle ON/OFF
+      digitalWrite(relayPin, clapState ? HIGH : LOW);
+      Serial.println(clapState ? "Light ON" : "Light OFF");
+      lastDebounce = now;
+    }
+  }
+
+  lastState = sensorValue;
+}
